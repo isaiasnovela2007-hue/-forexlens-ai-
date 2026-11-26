@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForexLens AI — Análise de Gráficos</title>
+<style>
+:root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--text:#edf4ff;--muted:#9db0ca;--green:#35d49a;--blue:#6ba8ff;--line:#263852}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#142844 0,#08111f 55%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 45px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{font-weight:800;font-size:21px;letter-spacing:.3px}.brand span{color:var(--green)}.pill{font-size:12px;color:#a8f5d7;border:1px solid #24654f;background:#12372d;border-radius:30px;padding:7px 11px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:10px 0 12px}p{color:var(--muted);line-height:1.6}.hero{margin-bottom:24px}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.card{background:rgba(16,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0002}.card h2{font-size:17px;margin:0 0 14px}.upload{border:1.5px dashed #496381;border-radius:14px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;background:#0b1728}.upload:hover{border-color:var(--green)}.upload img{max-width:100%;max-height:300px;border-radius:10px}.upload .hint{color:var(--muted)}input,select{width:100%;padding:12px;border:1px solid #344965;background:#091525;color:white;border-radius:10px;font:inherit;margin-top:6px}label{font-size:13px;color:#c7d5e8;display:block;margin-top:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:11px;background:var(--green);color:#052218;font-weight:800;font-size:15px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.note{font-size:12px;margin-top:10px}.result{min-height:260px}.empty{color:var(--muted);padding:28px 5px;text-align:center}.signal{font-size:22px;font-weight:800;margin:6px 0 12px}.tag{display:inline-block;padding:6px 10px;border-radius:8px;background:#193b32;color:#8af0c4;font-size:12px}.meter{height:8px;background:#25364c;border-radius:10px;overflow:hidden;margin:8px 0 16px}.meter div{height:100%;width:0;background:var(--green)}.list{padding-left:18px;color:#d0deef;line-height:1.8}.foot{margin-top:18px;text-align:center;font-size:12px;color:#8194ae}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.top{align-items:flex-start}.card{padding:15px}.wrap{padding:16px 12px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">ForexLens <span>AI</span></div><div class="pill">ANÁLISE DE IMAGENS</div></header>
+<section class="hero"><h1>Transforme um gráfico em<br><span style="color:var(--green)">uma leitura mais clara.</span></h1><p>Envie uma captura do seu gráfico Forex e obtenha uma análise organizada de tendência, possíveis níveis e cenário técnico.</p></section>
+<div class="layout">
+<section class="card"><h2>1. Envie o gráfico</h2>
+<label class="upload" id="drop"><div id="preview"><div style="font-size:34px">📈</div><div><b>Toque para escolher uma imagem</b></div><div class="hint">PNG, JPG ou WEBP • captura do MT4/MT5</div></div><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+<div class="fields"><div><label for="pair">Par / ativo</label><input id="pair" placeholder="Ex.: EURUSD" value="EURUSD"></div><div><label for="tf">Período</label><select id="tf"><option>M5</option><option>M15</option><option selected>H1</option><option>H4</option><option>D1</option></select></div></div>
+<label for="apiurl">Endereço do servidor (preencher depois da hospedagem)</label>
+<input id="apiurl" type="url" placeholder="https://teu-servidor.com/analyze">
+<button class="btn" id="analyze">Analisar gráfico</button><p class="note">Protótipo: demonstra a interface. Para análise real por IA, ligue um serviço de visão no backend.</p></section>
+<section class="card result"><h2>2. Resultado da análise</h2><div id="result" class="empty">A análise aparecerá aqui depois de enviar uma imagem.</div></section>
+</div>
+<div class="foot">ForexLens AI • Ferramenta educativa. Não é aconselhamento financeiro nem garantia de resultados.</div>
+</main>
+<script>
+const file=document.getElementById('file'), drop=document.getElementById('drop'), preview=document.getElementById('preview'), button=document.getElementById('analyze'), result=document.getElementById('result');
+let selected=null;
+drop.addEventListener('click',()=>file.click());
+file.addEventListener('change',()=>{const f=file.files[0];if(!f)return;if(!/^image\\/(png|jpeg|webp)$/.test(f.type)){alert('Escolha uma imagem PNG, JPG ou WEBP.');return;}selected=f;const url=URL.createObjectURL(f);preview.innerHTML='';const img=document.createElement('img');img.src=url;img.alt='Pré-visualização do gráfico enviado';preview.appendChild(img);});
+button.addEventListener('click',async()=>{if(!selected){alert('Primeiro escolha uma imagem do gráfico.');return;}const endpoint=document.getElementById('apiurl').value.trim();if(!endpoint){result.innerHTML='<p><b>Imagem pronta.</b></p><p>Para ativar a análise, primeiro hospedamos o servidor e colocamos aqui o endereço terminado em <code>/analyze</code>.</p>';return;}button.disabled=true;button.textContent='A analisar…';result.textContent='A enviar a imagem ao servidor seguro…';try{const form=new FormData();form.append('image',selected);form.append('pair',document.getElementById('pair').value||'Forex');form.append('timeframe',document.getElementById('tf').value);const res=await fetch(endpoint,{method:'POST',body:form});const data=await res.json();if(!res.ok)throw new Error(data.error||'Erro no servidor');result.innerHTML='<span class="tag">Análise por IA</span><div style="white-space:pre-wrap;line-height:1.7;margin-top:12px">'+escapeHtml(data.analysis||'Sem texto de resposta.')+'</div>';}catch(e){result.innerHTML='<p><b>Não foi possível ligar ao servidor.</b></p><p>'+escapeHtml(e.message)+'</p><p>Confirma o endereço, a internet e se o servidor está ativo.</p>';}finally{button.disabled=false;button.textContent='Analisar gráfico';}});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script></body></html>

@@ -1,0 +1,32 @@
+FOREXLENS AI — PACOTE INICIAL (backend + site)
+
+O QUE CONTÉM
+- forexlens_ai_connected.html: site com upload e pedido ao servidor.
+- forexlens_backend.py: servidor Python Flask que envia a imagem à OpenAI Responses API.
+- requirements.txt: dependências Python.
+
+ANTES DE PUBLICAR
+1. Criar uma conta na plataforma API da OpenAI e uma API key.
+2. Configurar billing/limite de gastos na conta API. A API é separada da subscrição ChatGPT e pode gerar custos por uso.
+3. Hospedar o backend num serviço que suporte Python e variáveis secretas.
+4. Definir a variável secreta OPENAI_API_KEY no painel do serviço. Nunca a colocar no HTML.
+5. Instalar dependências: pip install -r requirements.txt
+6. Iniciar: python forexlens_backend.py
+7. Copiar o URL público do servidor e acrescentar /analyze no campo do site.
+
+NOTAS
+- O servidor usa Responses API com imagem (base64).
+- O modelo pode ser alterado pela variável OPENAI_MODEL se a tua conta tiver acesso a outro modelo de visão.
+- Em produção, configurar CORS para permitir apenas o domínio do site.
+- Protótipo educativo; a IA pode interpretar mal imagens. Não usar como garantia de lucro ou sinal automático.
+
+
+PARA RENDER (configuração atual do ficheiro forexlens_backend.py)
+- Build Command: pip install -r requirements.txt
+- Start Command: gunicorn forexlens_backend:app
+- Em Environment, adicionar:
+  Key: OPENAI_API_KEY
+  Value: (colar a tua chave secreta apenas no painel Render)
+- Opcional:
+  Key: OPENAI_MODEL
+  Value: gpt-4.1-mini (ou modelo de visão disponível na tua conta)
